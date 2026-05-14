@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:8000';
+const API_BASE = 'https://harshit30604-sentinel-finance-api.hf.space';
 let currentFlaggedTransactions = [];
 let pendingReviewCount = 0;
 let currentSessionId = null;
