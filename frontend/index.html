@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel Finance | Dataset Scanner</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .tab-content { display: flex; flex-grow: 1; flex-direction: column; gap: 1.5rem; min-height: 400px; }
+        .full-list { overflow-y: auto; max-height: calc(100vh - 250px); padding-right: 10px; }
+        .empty-state { text-align: center; color: var(--text-secondary); padding: 3rem; }
+    </style>
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container">
+                <i class="fa-solid fa-shield-halved neon-icon"></i>
+                <h2>Sentinel<span class="highlight">Finance</span></h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active"><i class="fa-solid fa-file-shield"></i> Dataset Scanner</a>
+            </nav>
+            <div class="system-status" style="margin-top: auto;">
+                <div class="status-indicator"></div>
+                <span>Scanner Ready</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="page-title">
+                    <h1>Fraud Detection Scanner</h1>
+                    <p>On-demand anomaly discovery and fraud detection.</p>
+                </div>
+                <div class="user-actions" style="display: flex; gap: 1.5rem; align-items: center;">
+                    <button id="theme-toggle" class="theme-btn" title="Toggle Theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <div class="user-profile">
+                        <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                        <div class="user-info">
+                            <span class="name">Admin User</span>
+                            <span class="role">Security Analyst</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="tab-batch" class="tab-content">
+                <div class="glass-panel" style="flex-grow: 1; display: flex; flex-direction: column;">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-cloud-arrow-up"></i> Upload Dataset</h2>
+                    </div>
+                    <div style="padding: 1.5rem;">
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Upload a CSV dataset to perform high-speed batch predictions. The pipeline will automatically hunt for known fraud patterns and use the Isolation Forest model to discover novel anomalies.</p>
+                        
+                        <div class="upload-zone" id="upload-zone">
+                            <i class="fa-solid fa-file-csv" style="font-size: 3rem; color: var(--accent-blue); margin-bottom: 1rem;"></i>
+                            <h3>Drag & Drop your CSV here</h3>
+                            <p>or click to browse files</p>
+                            <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                        </div>
+                        
+                        <div style="margin-top: 1rem; display: flex; justify-content: center;">
+                            <div class="api-key-container">
+                                <i class="fa-solid fa-key" style="color: var(--text-secondary);"></i>
+                                <input type="password" id="gemini-api-key" placeholder="Enter Gemini API Key for AI Executive Summary (Optional)" class="api-input">
+                            </div>
+                        </div>
+
+                        <div id="batch-results-container" style="display: none; margin-top: 2rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 1rem;">
+                                <div style="display: flex; gap: 2rem;">
+                                    <div>
+                                        <h4 style="color: var(--text-secondary); font-size: 0.9rem;">Rows Processed</h4>
+                                        <p id="batch-total-rows" style="font-size: 1.5rem; font-family: 'Space Grotesk', sans-serif; font-weight: 700;">0</p>
+                                    </div>
+                                    <div>
+                                        <h4 style="color: var(--text-secondary); font-size: 0.9rem;">Anomalies/Frauds Found</h4>
+                                        <p id="batch-flagged-rows" style="font-size: 1.5rem; font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--accent-red);">0</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <button id="export-csv-btn" class="export-btn" style="display: none;">
+                                        <i class="fa-solid fa-file-export"></i> Export Report
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- GenAI Summary Box -->
+                            <div id="ai-summary-box" class="glass-panel" style="display: none; margin-bottom: 2rem; padding: 1.5rem; border-left: 4px solid var(--accent-purple);">
+                                <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-purple);"></i> Generative AI Executive Summary
+                                </h3>
+                                <div id="ai-summary-content" style="color: var(--text-secondary); line-height: 1.6;">
+                                    Generating summary... <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                </div>
+                            </div>
+
+                            <div class="dashboard-grid" style="grid-template-columns: 1fr; margin-bottom: 2rem;">
+                                <div class="chart-container glass-panel" style="padding: 1.5rem;">
+                                    <h3 style="margin-bottom: 1rem;">Anomaly Distribution (Time vs Amount)</h3>
+                                    <div style="position: relative; height: 300px; width: 100%;">
+                                        <canvas id="resultsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <h3>Flagged Transactions (Review Queue)</h3>
+                                <div style="display: flex; gap: 1.5rem; align-items: center;">
+                                    <select id="sort-queue-select" style="padding: 0.4rem; border: 1px solid var(--border-color); border-radius: 5px; background: var(--panel-bg); color: var(--text-primary); font-family: inherit; font-size: 0.9rem; outline: none; cursor: pointer;">
+                                        <option value="original">Sort: Original</option>
+                                        <option value="amount-high">Amount: High to Low</option>
+                                        <option value="amount-low">Amount: Low to High</option>
+                                        <option value="risk-high">Risk: High to Low</option>
+                                    </select>
+                                    <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                                        Pending Review: <span id="pending-review-count" style="color: #fff; font-weight: bold;">0</span>
+                                    </div>
+                                    <button id="download-clean-btn" class="export-btn" style="background: var(--accent-green); display: none; padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                        <i class="fa-solid fa-broom"></i> Download Cleaned Dataset
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="full-list" id="batch-flagged-list" style="max-height: 500px;">
+                                <!-- Flagged items go here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
